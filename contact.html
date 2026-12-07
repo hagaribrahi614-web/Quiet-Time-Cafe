@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact & Order — Quiet Time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --beige: #F5E6D3; --beige-light: #FAF3E8; --brown: #6F4E37;
+      --brown-dark: #3E2723; --caramel: #C68B59; --success: #7A9E7E;
+      --shadow: 0 10px 30px rgba(62, 39, 35, 0.08); --radius: 16px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--beige-light); color: var(--brown-dark); line-height: 1.6; }
+    h1, h2, h3, .logo { font-family: 'Playfair Display', serif; }
+    a { text-decoration: none; color: inherit; }
+
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.85rem 5%; background: rgba(250,243,232,0.9); backdrop-filter: blur(12px); box-shadow: var(--shadow);
+    }
+    .logo { font-size: 1.5rem; font-weight: 700; }
+    .logo span { color: var(--caramel); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-weight: 500; font-size: 0.95rem; position: relative; }
+    .nav-links a.active, .nav-links a:hover { color: var(--caramel); }
+    .nav-links a.active::after { content:''; position:absolute; bottom:-4px; left:0; width:100%; height:2px; background:var(--caramel); }
+    .cart-btn { position: relative; background: none; border: none; cursor: pointer; font-size: 1.35rem; }
+    .cart-count {
+      position: absolute; top: -6px; right: -8px; background: var(--caramel); color: #fff;
+      font-size: 0.7rem; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600;
+    }
+    .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+    .page-hero { padding: 8rem 5% 2.5rem; text-align: center; background: var(--beige); }
+    .page-hero h1 { font-size: clamp(2.2rem, 4vw, 3rem); margin-bottom: 0.5rem; }
+    .page-hero p { color: var(--brown); font-weight: 300; }
+
+    .contact-layout {
+      max-width: 1100px; margin: 0 auto; padding: 2.5rem 5% 4rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem;
+    }
+    .info-card, .form-card, .checkout-card {
+      background: white; border-radius: var(--radius); padding: 1.75rem; box-shadow: var(--shadow);
+    }
+    .info-card h2, .form-card h2, .checkout-card h2 { font-size: 1.5rem; margin-bottom: 1.25rem; }
+    .info-row { margin-bottom: 1.1rem; }
+    .info-row strong { display: block; font-size: 0.85rem; color: var(--caramel); margin-bottom: 0.2rem; }
+    .info-row span { color: var(--brown); font-weight: 300; }
+    .map-wrap { margin-top: 1.25rem; border-radius: 12px; overflow: hidden; height: 220px; background: var(--beige); }
+    .map-wrap iframe { width: 100%; height: 100%; border: 0; }
+
+    label { display: block; font-size: 0.9rem; margin-bottom: 0.3rem; font-weight: 500; }
+    input, textarea, select {
+      width: 100%; padding: 0.75rem 1rem; border: 1.5px solid rgba(111,78,55,0.2);
+      border-radius: 10px; margin-bottom: 1rem; font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem; background: var(--beige-light); color: var(--brown-dark);
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--caramel); }
+    .btn {
+      width: 100%; padding: 0.9rem; border: none; border-radius: 50px; background: var(--caramel);
+      color: white; font-family: 'Poppins', sans-serif; font-weight: 500; cursor: pointer; font-size: 0.95rem;
+      transition: background 0.25s;
+    }
+    .btn:hover { background: var(--brown); }
+
+    .checkout-full { max-width: 1100px; margin: 0 auto 4rem; padding: 0 5%; }
+    .cart-line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.75rem 0; border-bottom: 1px solid rgba(111,78,55,0.1); font-size: 0.95rem;
+    }
+    .cart-line .name { flex: 1; }
+    .totals-box { margin-top: 1rem; }
+    .totals-box div { display: flex; justify-content: space-between; margin-bottom: 0.4rem; }
+    .totals-box .grand { font-weight: 600; font-size: 1.15rem; margin-top: 0.5rem; }
+    .empty-note { color: var(--brown); font-weight: 300; text-align: center; padding: 1.5rem 0; }
+    .success-msg {
+      display: none; background: rgba(122, 158, 126, 0.15); color: var(--success);
+      padding: 1rem; border-radius: 12px; margin-top: 1rem; text-align: center; font-weight: 500;
+    }
+    .success-msg.show { display: block; }
+
+    footer { background: var(--brown-dark); color: var(--beige); padding: 3rem 5% 1.25rem; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; max-width: 1100px; margin: 0 auto 1.5rem; }
+    .footer-brand p { opacity: 0.8; font-weight: 300; margin-top: 0.5rem; font-size: 0.95rem; }
+    .footer-links h4 { margin-bottom: 0.85rem; font-family: 'Playfair Display', serif; }
+    .footer-links a { display: block; opacity: 0.8; margin-bottom: 0.4rem; font-size: 0.9rem; }
+    .footer-links a:hover { color: var(--caramel); opacity: 1; }
+    .footer-bottom { text-align: center; padding-top: 1.25rem; border-top: 1px solid rgba(245,230,211,0.15); font-size: 0.85rem; opacity: 0.7; }
+
+    .cart-overlay { position: fixed; inset: 0; background: rgba(62,39,35,0.4); z-index: 2000; opacity: 0; visibility: hidden; transition: all 0.3s; }
+    .cart-overlay.open { opacity: 1; visibility: visible; }
+    .cart-drawer {
+      position: fixed; top: 0; right: 0; width: min(400px,100%); height: 100%; background: var(--beige-light);
+      z-index: 2001; transform: translateX(100%); transition: transform 0.4s; display: flex; flex-direction: column;
+    }
+    .cart-drawer.open { transform: translateX(0); }
+    .cart-header { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(111,78,55,0.15); }
+    .close-cart { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+    .cart-items { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; }
+    .cart-item { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid rgba(111,78,55,0.1); }
+    .cart-item img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; }
+    .cart-item-info h4 { font-size: 0.95rem; }
+    .cart-item-info .price { color: var(--caramel); font-size: 0.9rem; }
+    .qty-controls { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; }
+    .qty-controls button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--brown); background: white; cursor: pointer; }
+    .remove-item { background: none; border: none; color: #c44; cursor: pointer; font-size: 0.85rem; margin-top: 0.25rem; }
+    .cart-footer { padding: 1.25rem 1.5rem; border-top: 1px solid rgba(111,78,55,0.15); }
+    .cart-totals div { display: flex; justify-content: space-between; margin-bottom: 0.3rem; }
+    .cart-totals .total { font-weight: 600; font-size: 1.1rem; }
+    .empty-cart { text-align: center; padding: 3rem 1rem; color: var(--brown); }
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--brown-dark); color: var(--beige); padding: 0.85rem 1.5rem;
+      border-radius: 50px; z-index: 3000; opacity: 0; transition: all 0.4s; font-size: 0.9rem;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.65s, transform 0.65s; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) { .contact-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .nav-links {
+        position: fixed; top: 0; right: -100%; width: 70%; height: 100%; background: var(--beige-light);
+        flex-direction: column; padding: 5rem 2rem; transition: right 0.35s;
+      }
+      .nav-links.open { right: 0; }
+      .footer-grid { grid-template-columns: 1fr; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="logo">Quiet <span>Time</span></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="vibes.html">Vibes</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <button class="cart-btn" id="cartBtn">🛒 <span class="cart-count" id="cartCount">0</span></button>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+    </div>
+  </nav>
+
+  <div class="page-hero">
+    <h1 class="fade-up">Contact & Order</h1>
+    <p class="fade-up">Visit us, send a note, or complete your order</p>
+  </div>
+
+  <div class="contact-layout">
+    <div class="info-card fade-up">
+      <h2>Visit Quiet Time</h2>
+      <div class="info-row"><strong>Address</strong><span>12 Nile Corniche, Garden City, Cairo, Egypt</span></div>
+      <div class="info-row"><strong>Hours</strong><span>Daily · 8:00 AM – 11:00 PM</span></div>
+      <div class="info-row"><strong>Phone</strong><span>+20 100 000 0000</span></div>
+      <div class="info-row"><strong>Email</strong><span>hello@quiettime.cafe</span></div>
+      <div class="map-wrap">
+        <iframe src="https://maps.google.com/maps?q=Garden%20City%20Cairo&t=&z=14&ie=UTF8&iwloc=&output=embed" loading="lazy" title="Quiet Time location" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+
+    <div class="form-card fade-up">
+      <h2>Send a message</h2>
+      <form id="contactForm">
+        <label for="cName">Name</label>
+        <input type="text" id="cName" required placeholder="Your name" />
+        <label for="cEmail">Email</label>
+        <input type="email" id="cEmail" required placeholder="you@email.com" />
+        <label for="cMsg">Message</label>
+        <textarea id="cMsg" rows="4" required placeholder="How can we help?"></textarea>
+        <button type="submit" class="btn">Send Message</button>
+        <div class="success-msg" id="contactSuccess">Thank you — we’ll get back to you soon.</div>
+      </form>
+    </div>
+  </div>
+
+  <div class="checkout-full">
+    <div class="checkout-card fade-up">
+      <h2>Checkout</h2>
+      <div id="checkoutLines"></div>
+      <div class="totals-box" id="checkoutTotals" style="display:none;">
+        <div><span>Subtotal</span><span id="cSub">0 EGP</span></div>
+        <div><span>Tax (14%)</span><span id="cTax">0 EGP</span></div>
+        <div class="grand"><span>Total</span><span id="cTotal">0 EGP</span></div>
+      </div>
+      <form id="orderForm" style="margin-top:1.5rem;display:none;">
+        <label for="oName">Full name</label>
+        <input type="text" id="oName" required />
+        <label for="oPhone">Phone</label>
+        <input type="tel" id="oPhone" required placeholder="+20 ..." />
+        <label for="oType">Order type</label>
+        <select id="oType">
+          <option value="pickup">Pickup in cafe</option>
+          <option value="dine">Dine in</option>
+        </select>
+        <label for="oNote">Notes (optional)</label>
+        <textarea id="oNote" rows="2" placeholder="Extra hot, oat milk..."></textarea>
+        <button type="submit" class="btn">Place Order</button>
+        <div class="success-msg" id="orderSuccess">Order received! We’ll prepare it with care. (Demo — no payment charged.)</div>
+      </form>
+      <p class="empty-note" id="emptyCheckout">Your cart is empty. <a href="menu.html" style="color:var(--caramel);font-weight:500;">Browse the menu</a></p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">Quiet <span style="color:var(--caramel)">Time</span></a>
+        <p>Specialty coffee. Calm energy. Moments that feel unhurried.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Explore</h4>
+        <a href="menu.html">Menu</a>
+        <a href="about.html">About</a>
+        <a href="vibes.html">Vibes</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="footer-links">
+        <h4>Visit</h4>
+        <a href="contact.html">12 Nile Corniche, Cairo</a>
+        <a>Daily 8:00 AM – 11:00 PM</a>
+        <a href="mailto:hello@quiettime.cafe">hello@quiettime.cafe</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Quiet Time. All rights reserved.</div>
+  </footer>
+
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header"><h3>Your Cart</h3><button class="close-cart" id="closeCart">✕</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer" id="cartFooter">
+      <div class="cart-totals">
+        <div><span>Subtotal</span><span id="subtotal">0 EGP</span></div>
+        <div><span>Tax (14%)</span><span id="tax">0 EGP</span></div>
+        <div class="total"><span>Total</span><span id="total">0 EGP</span></div>
+      </div>
+      <button type="button" class="btn" style="margin-top:0.5rem;" id="drawerCheckout">Checkout</button>
+    </div>
+  </aside>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function getCart() { try { return JSON.parse(localStorage.getItem('qt_cart') || '[]'); } catch (e) { return []; } }
+    function saveCart(c) { localStorage.setItem('qt_cart', JSON.stringify(c)); }
+    function updateCartCount() {
+      document.getElementById('cartCount').textContent = getCart().reduce(function (s, i) { return s + i.qty; }, 0);
+    }
+    function changeQty(id, d) {
+      var cart = getCart();
+      var item = null;
+      for (var i = 0; i < cart.length; i++) { if (cart[i].id === id) { item = cart[i]; break; } }
+      if (!item) return;
+      item.qty += d;
+      if (item.qty <= 0) cart = cart.filter(function (x) { return x.id !== id; });
+      saveCart(cart); updateCartCount(); renderCart(); renderCheckout();
+    }
+    function removeItem(id) {
+      saveCart(getCart().filter(function (i) { return i.id !== id; }));
+      updateCartCount(); renderCart(); renderCheckout();
+    }
+    function renderCart() {
+      var cart = getCart();
+      var box = document.getElementById('cartItems');
+      var foot = document.getElementById('cartFooter');
+      if (!cart.length) {
+        box.innerHTML = '<div class="empty-cart">Your cart is empty.</div>';
+        foot.style.display = 'none'; return;
+      }
+      foot.style.display = 'block';
+      var sub = 0;
+      box.innerHTML = cart.map(function (item) {
+        sub += item.price * item.qty;
+        return '<div class="cart-item"><img src="' + item.img + '" alt="' + item.name + '" />' +
+          '<div class="cart-item-info"><h4>' + item.name + '</h4><div class="price">' + item.price + ' EGP</div>' +
+          '<div class="qty-controls"><button type="button" onclick="changeQty(' + item.id + ',-1)">−</button>' +
+          '<span>' + item.qty + '</span><button type="button" onclick="changeQty(' + item.id + ',1)">+</button></div>' +
+          '<button type="button" class="remove-item" onclick="removeItem(' + item.id + ')">Remove</button></div></div>';
+      }).join('');
+      var tax = Math.round(sub * 0.14);
+      document.getElementById('subtotal').textContent = sub + ' EGP';
+      document.getElementById('tax').textContent = tax + ' EGP';
+      document.getElementById('total').textContent = (sub + tax) + ' EGP';
+    }
+    function renderCheckout() {
+      var cart = getCart();
+      var lines = document.getElementById('checkoutLines');
+      var totals = document.getElementById('checkoutTotals');
+      var form = document.getElementById('orderForm');
+      var empty = document.getElementById('emptyCheckout');
+      if (!cart.length) {
+        lines.innerHTML = '';
+        totals.style.display = 'none';
+        form.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+      totals.style.display = 'block';
+      form.style.display = 'block';
+      var sub = 0;
+      lines.innerHTML = cart.map(function (item) {
+        var line = item.price * item.qty;
+        sub += line;
+        return '<div class="cart-line"><span class="name">' + item.name + ' × ' + item.qty + '</span><span>' + line + ' EGP</span></div>';
+      }).join('');
+      var tax = Math.round(sub * 0.14);
+      document.getElementById('cSub').textContent = sub + ' EGP';
+      document.getElementById('cTax').textContent = tax + ' EGP';
+      document.getElementById('cTotal').textContent = (sub + tax) + ' EGP';
+    }
+    function showToast(m) {
+      var t = document.getElementById('toast');
+      t.textContent = m; t.classList.add('show');
+      setTimeout(function () { t.classList.remove('show'); }, 2200);
+    }
+
+    document.getElementById('contactForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      document.getElementById('contactSuccess').classList.add('show');
+      e.target.reset();
+    });
+    document.getElementById('orderForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!getCart().length) return;
+      document.getElementById('orderSuccess').classList.add('show');
+      saveCart([]);
+      updateCartCount();
+      renderCart();
+      renderCheckout();
+      e.target.reset();
+      showToast('Order placed successfully');
+    });
+
+    document.getElementById('cartBtn').addEventListener('click', function () {
+      document.getElementById('cartOverlay').classList.add('open');
+      document.getElementById('cartDrawer').classList.add('open');
+      renderCart();
+    });
+    function closeC() {
+      document.getElementById('cartOverlay').classList.remove('open');
+      document.getElementById('cartDrawer').classList.remove('open');
+    }
+    document.getElementById('closeCart').addEventListener('click', closeC);
+    document.getElementById('cartOverlay').addEventListener('click', closeC);
+    document.getElementById('drawerCheckout').addEventListener('click', function () {
+      closeC();
+      document.getElementById('orderForm').scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('menuToggle').addEventListener('click', function () {
+      document.getElementById('navLinks').classList.toggle('open');
+    });
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.fade-up').forEach(function (el) { observer.observe(el); });
+
+    updateCartCount();
+    renderCheckout();
+  </script>
+</body>
+</html>
